@@ -205,6 +205,60 @@ cols[n_caj + 2].metric("Espera prom. (min)", f"{stats['espera_promedio']:.2f}")
 
 
 # ---------------------------------------------------------------------------
+#  Vector de estado completo
+# ---------------------------------------------------------------------------
+st.subheader("🧾 Vector de estado (evento por evento)")
+st.caption("Las RND usadas quedan en columnas separadas para poder auditar a "
+           "mano cualquier evento, como en los parciales de la catedra.")
+st.dataframe(df, use_container_width=True, height=420)
+
+
+# ---------------------------------------------------------------------------
+#  Conclusion automatica (responde las dos preguntas del enunciado)
+# ---------------------------------------------------------------------------
+st.subheader("✅ Conclusiones")
+
+pcts = stats["pct_ocup"]            # lista de % por cajero
+pct_prom = sum(pcts) / len(pcts)    # ocupacion promedio de todos los cajeros
+algun_saturado = any(p >= umbral_ocup for p in pcts)
+
+# Pregunta 1: ¿hacen falta mas cajeros?
+if pct_prom >= umbral_ocup:
+    veredicto = (
+        f"**SI harian falta mas cajeros.** La ocupacion promedio de los "
+        f"{n_caj} cajeros es **{pct_prom:.1f}%**, por encima del umbral "
+        f"configurado ({umbral_ocup}%). El sistema esta saturado."
+    )
+elif algun_saturado:
+    veredicto = (
+        f"**Posible cuello de botella.** La ocupacion promedio es "
+        f"**{pct_prom:.1f}%**, pero al menos un cajero supera el umbral "
+        f"({umbral_ocup}%). Conviene revisar el balanceo de la cola."
+    )
+else:
+    veredicto = (
+        f"**NO harian falta mas cajeros.** La ocupacion promedio de los "
+        f"{n_caj} cajeros es **{pct_prom:.1f}%**, por debajo del umbral "
+        f"configurado ({umbral_ocup}%). Los {n_caj} cajeros actuales alcanzan."
+    )
+
+st.markdown(f"**¿Hacen falta mas cajeros?**  \n{veredicto}")
+st.markdown(
+    f"**¿Cual es la cola maxima alcanzada?**  \n"
+    f"La cola maxima registrada fue de **{stats['cola_maxima']} clientes** "
+    f"esperando simultaneamente en la cola unica."
+)
+
+with st.expander("Ver detalle de ocupacion"):
+    for k in range(n_caj):
+        st.write(f"- Cajero {k + 1}: {stats['pct_ocup'][k]:.1f}% "
+                 f"({stats['acum_ocup'][k]:.2f} min ocupados)")
+    st.write(f"- Reloj final: {stats['reloj_final']:.2f} min")
+    st.write(f"- Accesos totales a cajero: {stats['cant_accesos']}")
+    st.write(f"- Espera promedio en cola: {stats['espera_promedio']:.2f} min")
+
+
+# ---------------------------------------------------------------------------
 #  Grafico 1: evolucion de la cola en el tiempo
 # ---------------------------------------------------------------------------
 st.subheader("📈 Evolucion de la cola en el tiempo")
@@ -302,57 +356,3 @@ if tramos:
                "(Ocupado). El eje X esta en minutos desde el inicio de la corrida.")
 else:
     st.write("No hubo periodos de ocupacion registrados.")
-
-
-# ---------------------------------------------------------------------------
-#  Vector de estado completo
-# ---------------------------------------------------------------------------
-st.subheader("🧾 Vector de estado (evento por evento)")
-st.caption("Las RND usadas quedan en columnas separadas para poder auditar a "
-           "mano cualquier evento, como en los parciales de la catedra.")
-st.dataframe(df, use_container_width=True, height=420)
-
-
-# ---------------------------------------------------------------------------
-#  Conclusion automatica (responde las dos preguntas del enunciado)
-# ---------------------------------------------------------------------------
-st.subheader("✅ Conclusiones")
-
-pcts = stats["pct_ocup"]            # lista de % por cajero
-pct_prom = sum(pcts) / len(pcts)    # ocupacion promedio de todos los cajeros
-algun_saturado = any(p >= umbral_ocup for p in pcts)
-
-# Pregunta 1: ¿hacen falta mas cajeros?
-if pct_prom >= umbral_ocup:
-    veredicto = (
-        f"**SI harian falta mas cajeros.** La ocupacion promedio de los "
-        f"{n_caj} cajeros es **{pct_prom:.1f}%**, por encima del umbral "
-        f"configurado ({umbral_ocup}%). El sistema esta saturado."
-    )
-elif algun_saturado:
-    veredicto = (
-        f"**Posible cuello de botella.** La ocupacion promedio es "
-        f"**{pct_prom:.1f}%**, pero al menos un cajero supera el umbral "
-        f"({umbral_ocup}%). Conviene revisar el balanceo de la cola."
-    )
-else:
-    veredicto = (
-        f"**NO harian falta mas cajeros.** La ocupacion promedio de los "
-        f"{n_caj} cajeros es **{pct_prom:.1f}%**, por debajo del umbral "
-        f"configurado ({umbral_ocup}%). Los {n_caj} cajeros actuales alcanzan."
-    )
-
-st.markdown(f"**¿Hacen falta mas cajeros?**  \n{veredicto}")
-st.markdown(
-    f"**¿Cual es la cola maxima alcanzada?**  \n"
-    f"La cola maxima registrada fue de **{stats['cola_maxima']} clientes** "
-    f"esperando simultaneamente en la cola unica."
-)
-
-with st.expander("Ver detalle de ocupacion"):
-    for k in range(n_caj):
-        st.write(f"- Cajero {k + 1}: {stats['pct_ocup'][k]:.1f}% "
-                 f"({stats['acum_ocup'][k]:.2f} min ocupados)")
-    st.write(f"- Reloj final: {stats['reloj_final']:.2f} min")
-    st.write(f"- Accesos totales a cajero: {stats['cant_accesos']}")
-    st.write(f"- Espera promedio en cola: {stats['espera_promedio']:.2f} min")

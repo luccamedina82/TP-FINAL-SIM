@@ -28,8 +28,14 @@ tardan siempre 2 min fijos.
 
 ## Cómo correrlo
 
-Requiere Python con `streamlit`, `plotly`, `pandas`, `numpy`.
+1. Instalar las dependencias necesarias:
 
 ```bash
-streamlit run dashboard.py
+pip install streamlit plotly pandas numpy
+```
+
+2. Inicializar la aplicación:
+
+```bash
+python -m streamlit run dashboard.py
 ```
